@@ -23,7 +23,23 @@ form{display:flex;gap:10px}input{flex:1;font-size:18px;min-height:54px;padding:1
 .res{list-style:none;padding:0;margin:20px 0 0}.res li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;padding:10px 0;border-top:1px solid var(--line);align-items:center}.res svg{width:40px}.res small{display:block;font-size:13px;color:var(--soft);line-height:1.5}.res b{font:600 17px var(--sans);color:var(--red)}.big{font:400 clamp(58px,11vw,100px)/1 var(--display);letter-spacing:-.06em;color:var(--red);font-variant-numeric:tabular-nums}.fine{font-size:13px;color:var(--soft);margin-top:16px;line-height:1.55}.feedback{margin-top:18px;border:1px solid var(--line);border-radius:9px;padding:12px 14px}.feedback summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--accent)}.feedback label{display:block;font-weight:600;margin:12px 0 6px}.feedback input{width:100%;font-size:16px;min-height:44px}.feedback .fine{margin-top:8px}.feedback .row{margin-top:10px}
 @media(max-width:600px){main{padding:18px 39px 30px 12px}header{margin-bottom:14px;gap:7px}header b{font-size:16px}header button{padding:6px 9px}header .num{font-size:14px!important}#card{padding:22px 18px;border-radius:15px}#gauge{right:7px;top:18px;bottom:18px;width:20px}#gauge svg{width:19px}.hero{grid-template-columns:minmax(0,1fr);gap:8px}.hero .bob{width:100px;grid-row:1;margin:0 0 5px auto}.hero h1{font-size:clamp(43px,11vw,59px)}.hero p{font-size:15px}.tiers{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:20px}.got{grid-template-columns:62px minmax(0,1fr);gap:12px}.chips button.go{margin-left:0}form{flex-wrap:wrap}form button{flex:1}input{flex:1 0 100%}.row button.go{min-width:0}.note{padding:14px}.list div{grid-template-columns:28px 41px minmax(0,1fr);gap:6px}.list svg{width:26px}}
 @media(max-width:350px){header b::before{display:none}.hero h1{font-size:39px}.top{font-size:10px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}</style></head><body>
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Refined identity: one arterial-red accent, soft ivory, black. */
+:root{--paper:#151316;--ink:#f7f1e8;--soft:#bfb5b8;--line:#3a3036;--red:#e6a3ac;--lime:#f1d2d7;--accent:#e0adb7}
+html{background:#0d0b0d}body{background:#0d0b0d;font-size:16px}
+#scene{background:radial-gradient(ellipse at 75% 15%,#371620 0%,#0d0b0d 62%)}#scene::after{background:linear-gradient(90deg,#0d0b0ddd,transparent 65%,#0d0b0d77),linear-gradient(0deg,#0d0b0d,transparent 65%)}#world{opacity:.13;filter:grayscale(1) sepia(.35)}
+main{width:min(100%,850px);padding-top:30px}header{border-color:#5a3c4566;margin-bottom:24px}header b::before{border-color:#df9aa9;box-shadow:inset 0 0 0 3px #100c10,inset 0 0 0 4px #df9aa9}
+#card{background:linear-gradient(140deg,#1b1418,#141215 66%);border-color:#432d35;box-shadow:0 24px 70px #0005;border-radius:20px;padding:clamp(24px,5vw,46px)}
+button{background:#242025;border-color:#51404a}button:hover{background:#38252e;border-color:#966173}button.go{background:#9e2841;border-color:#bd4960;color:#fff4f4}button.go:hover{background:#b33450;color:#fff;border-color:#ed8da4}button:focus-visible,input:focus-visible,summary:focus-visible{outline-color:#f5bac7}
+.hero{padding-bottom:8px;grid-template-columns:minmax(0,1.3fr) minmax(100px,.7fr)}.hero h1{font-size:clamp(48px,7vw,80px);margin-bottom:13px}.hero p{font-size:15px;color:var(--soft)}.hero p.hero-rule{font-size:14px;color:#c9b8bf;margin-top:3px}.hero .bob::before{border-color:#99607166;box-shadow:0 0 65px #b8496840}.hero .bob svg{filter:grayscale(.85) sepia(.2) drop-shadow(0 0 20px #cb58726b)}
+.bob svg,.tiers svg,.list svg,.res svg{filter:saturate(.45)}.hero .bob svg{filter:grayscale(1) sepia(.2) drop-shadow(0 0 18px #aa355b90)}
+.chips button[aria-pressed=true]{border-color:#cd7d90;color:#fff3f6;background:#48252f!important}.chips button:not(.go){min-height:44px}.chips button.go{margin-left:0}
+input{background:#100d10;border-color:#795c6b}input::placeholder{color:#b4a7ad}#gauge{background:#20161c;border-color:#66455180}#gauge i{background:linear-gradient(#8b223a,#c66b82,#ecc5cb)}#gauge span{background:#e8c1cb55}#gauge svg{filter:saturate(.35)}
+.fold,.feedback{border:0;border-top:1px solid var(--line);border-radius:0;padding:16px 0 0;margin-top:18px}
+.fold summary,.feedback summary{cursor:pointer;min-height:28px;font-size:14px;font-weight:600;color:#e3bac4;touch-action:manipulation}.fold summary::marker,.feedback summary::marker{font-size:11px}.fold[open]>summary{color:var(--ink)}.scale{margin-top:26px}.scale .tiers{margin-top:15px;padding-top:0;border:0}.scale .fine{font-size:12px}.note{background:#1d171d;border-color:#4b3540;margin-top:14px;padding:18px}.deeper{border-color:#604651}.deeper summary{color:#f0b9c9}.study-link{color:#e2afbb}.list{scrollbar-color:#694454 #1a1218}.list mark{color:#21131a}.bar i{background:#d46883}
+.got{grid-template-columns:70px minmax(0,1fr);gap:18px}.tier-name{display:inline-block;font-size:13px;font-weight:400;color:var(--soft);margin-left:8px}.got .num{font-size:27px}.got h2{margin-bottom:3px}
+@media(max-width:600px){main{padding-top:18px}.hero{grid-template-columns:1fr;gap:8px}.hero h1{font-size:clamp(47px,12vw,65px)}.hero .bob{width:90px;grid-row:1;margin:0 0 2px auto}.hero p{font-size:14px}#card{padding:22px 18px}.got{grid-template-columns:56px 1fr}.chips button.go{width:100%;margin-top:4px}.fold,.feedback{padding-top:13px;margin-top:15px}}
+</style></head><body>
 
 <div id="scene" aria-hidden="true"><div id="world"></div></div>
 <div id="gauge" aria-hidden="true"></div>
@@ -33,12 +49,13 @@ form{display:flex;gap:10px}input{flex:1;font-size:18px;min-height:54px;padding:1
 <section id="card" aria-live="polite"></section>
 </main>
 <script src="data.js"></script>
+<script src="content-v3.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i), PTS=[10,25,45,65,85,100], SECS=25, PRE=3;
 const T={en:{
- kicker:"A daily exploration of life",h:"Beyond the obvious.",p:"Seven open questions. 25 seconds each. The less obvious your correct answer, the deeper you go. Explore biology, from the surface to the molecular world.",
- daily:"Begin today’s dive",seen:"See today's dive",prac:"Practice",pick:"Practice as often as you like, on any topic:",all:"Everything",cell:"Cells",gene:"Genetics",meta:"Metabolism",body:"Human body",micro:"Microbes",life:"Living world &amp; stats",
+ kicker:"A daily biology game",h:"Go deeper.",p:"7 questions · 25 seconds each · 7,000 µm",
+ daily:"Play today’s dive",seen:"See today's dive",prac:"Practice",pick:"Practice by topic",all:"Everything",cell:"Cells",gene:"Genetics",meta:"Metabolism",body:"Human body",micro:"Microbes",life:"Living world &amp; stats",
  tiers:["Red blood cell","Platelet","Neutrophil","Eosinophil","Basophil","Stem cell"],
  q:"Prompt",ready:"Get ready…",go:"Dive",ph:"Type your answer",pass:"Pass",s:"s",no:x=>`“${x}” isn't on my list. Try another, or report it after the prompt.`,flag:"Flag a missing answer",flagLabel:"Answer to review",flagHint:"If the answer is biologically valid, open a prefilled public GitHub issue. Review it before posting; a GitHub account is required. Do not include personal details.",flagOpen:"Open report on GitHub ↗",flagCopy:"Copy report",flagAlready:"This answer is already recognized by the game.",flagChoose:"Other rejected answers:",flagCopied:"Report copied.",flagCopyFail:"Copy the report below:",vague:"Type a word first.",
  miss:"No answer this time",missp:"You stay at the same depth.",next:"Next prompt",end:"See my dive",could:"What you could have said, rarest first",
@@ -47,8 +64,8 @@ const T={en:{
  streak:n=>`${n}-day streak`,best:"Best daily dive",no2:"No answer",
  fine:"Six illustrative cell tiers represent depth. Difficulty is an editorial estimate, not measured player frequency; valid answers may be missing.",tdy:"Daily dive",come:"A new dive arrives at midnight."},
 fr:{
- kicker:"Une exploration quotidienne du vivant",h:"Au-delà de l’évidence.",p:"Sept questions ouvertes. 25 secondes chacune. Plus ta réponse correcte est originale, plus tu plonges. Explore le vivant, de la surface au monde moléculaire.",
- daily:"Jouer la plongée du jour",seen:"Revoir la plongée du jour",prac:"Entraînement",pick:"Entraîne-toi autant que tu veux, sur le thème de ton choix :",all:"Tout",cell:"Cellule",gene:"Génétique",meta:"Métabolisme",body:"Corps humain",micro:"Microbes",life:"Vivant et stats",
+ kicker:"Le jeu quotidien du vivant",h:"Plonge plus loin.",p:"7 questions · 25 secondes · 7 000 µm",
+ daily:"Plongée du jour",seen:"Revoir la plongée du jour",prac:"Entraînement",pick:"S’entraîner par thème",all:"Tout",cell:"Cellule",gene:"Génétique",meta:"Métabolisme",body:"Corps humain",micro:"Microbes",life:"Vivant et stats",
  tiers:["Globule rouge","Plaquette","Neutrophile","Éosinophile","Basophile","Cellule souche"],
  q:"Question",ready:"Prépare-toi…",go:"Plonger",ph:"Écris ta réponse",pass:"Passer",s:"s",no:x=>`« ${x} » n'est pas dans ma liste. Essaie autre chose ou signale-la après la question.`,flag:"Signaler une réponse manquante",flagLabel:"Réponse à vérifier",flagHint:"Si la réponse est biologiquement correcte, ouvre un signalement GitHub public prérempli. Relis-le avant de le publier ; un compte GitHub est nécessaire. N'inclus pas de données personnelles.",flagOpen:"Ouvrir le signalement GitHub ↗",flagCopy:"Copier le signalement",flagAlready:"Cette réponse est déjà reconnue par le jeu.",flagChoose:"Autres réponses refusées :",flagCopied:"Signalement copié.",flagCopyFail:"Copie le signalement ci-dessous :",vague:"Écris d'abord un mot.",
  miss:"Pas de réponse cette fois",missp:"Tu restes à la même profondeur.",next:"Question suivante",end:"Voir ma plongée",could:"Ce que tu aurais pu dire, du plus rare au plus courant",
@@ -71,6 +88,7 @@ const SMALL=new Set("the a an le la les l un une de du des d of".split(" "));
 const GENERIC=new Set("cell cellule hormone enzyme vitamin vitamine muscle bone os nerf nerve virus gland glande syndrome disease maladie protein proteine acid acide phase vein veine artery artere test loi distribution pathway voie gene body corp".split(" "));
 const keys=s=>{let w=words(s);const all=w.join("");const a=w.length>1?w.filter((x,i)=>!SMALL.has(x)||(x==="a"||x==="d")&&i===w.length-1).join(""):all;
   const g=w.length>1?w.filter((x,i)=>!GENERIC.has(x)&&(!SMALL.has(x)||(x==="a"||x==="d")&&i===w.length-1)).join(""):"";return [all,a,g].filter(Boolean)};
+if(typeof EXTRA_PROMPTS!=="undefined")PROMPTS.push(...EXTRA_PROMPTS);
 const Q=PROMPTS.map(([topic,en,fr,raw,ne,nf,mode],id)=>{
   const list=[],map=new Map(),weak=new Map();
   raw.trim().split("\n").forEach((line,tier)=>line.split(";").forEach(x=>{
@@ -109,7 +127,8 @@ function match(q,s){const k=keys(s);if(!k.length)return -1;
 const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let x=Math.imul(a^a>>>15,1|a);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296};
 const shuffle=(a,r)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const dayNo=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5-Date.UTC(2026,11,28)/864e5};
-const dailySet=n=>{const per=Math.floor(Q.length/7),c=Math.floor(n/per),i=((n%per)+per)%per;return shuffle(Q.map(q=>q.id),rng(c*7919+17)).slice(i*7,i*7+7)};
+// Finish the original six-day rotation unchanged, then use the expanded bank.
+const dailySet=n=>{const legacy=n<6||Q.length<=44, pool=legacy?Q.slice(0,44):Q, d=legacy?n:n-6, per=Math.floor(pool.length/7),c=Math.floor(d/per),i=((d%per)+per)%per;return shuffle(pool.map(q=>q.id),rng(c*7919+(legacy?17:71))).slice(i*7,i*7+7)};
 
 /* ---------- drawings ---------- */
 /* Abstract microscopy illustrations: no mascot faces. */
@@ -455,10 +474,11 @@ const INSIGHTS=[
   "Une loi modélise les probabilités des valeurs. Un test utilise une statistique et son comportement sous l'hypothèse nulle pour évaluer la compatibilité des données avec celle-ci."
  ]
 ];
+if(typeof EXTRA_INSIGHTS!=="undefined")INSIGHTS.push(...EXTRA_INSIGHTS);
 const READING={cell:"https://openstax.org/books/biology-2e/pages/4-1-studying-cells",gene:"https://openstax.org/books/biology-2e/pages/preface",meta:"https://openstax.org/books/biology-2e/pages/preface",body:"https://openstax.org/books/anatomy-and-physiology-2e/pages/index",micro:"https://openstax.org/books/microbiology/pages/preface",life:"https://openstax.org/books/biology-2e/pages/preface"};
 function learn(q){
- const [en,ae,fr,af]=INSIGHTS[q.id], english=L==="en";
- const url=q.id===43?"https://openstax.org/books/introductory-statistics-2e/pages/index":READING[q.topic];
+ const entry=INSIGHTS[q.id], english=L==="en"; if(!entry)return `<p class="note">${esc(english?q.ne:q.nf)}</p>`; const [en,ae,fr,af]=entry;
+ const url=q.id>=44&&typeof EXTRA_READING!=="undefined"?EXTRA_READING[q.id-44]:q.id===43?"https://openstax.org/books/introductory-statistics-2e/pages/index":READING[q.topic];
  return `<section class="note"><span class="eyebrow">${english?"Field note":"Note scientifique"}</span><p>${esc(english?q.ne:q.nf)}</p><div class="deeper"><span class="eyebrow">${english?"Think deeper":"Aller plus loin"}</span><p>${esc(english?en:fr)}</p><details><summary>${english?"Reveal the explanation":"Révéler l’explication"}</summary><p class="answer">${esc(english?ae:af)}</p></details><a class="study-link" href="${url}" target="_blank" rel="noopener noreferrer">${english?"Explore the topic · OpenStax ↗":"Approfondir le thème · OpenStax (anglais) ↗"}</a></div></section>`
 }
 const answers=(q,mine)=>`<div class="list" tabindex="0" role="region" aria-label="${esc(t.could)}">${[5,4,3,2,1,0].map(k=>`<div>${cell(k)}<b>${PTS[k]*10}</b><p>${q.list.map((a,i)=>a.tier!==k?"":i===mine?`<mark>${esc(a[L])}</mark>`:esc(a[L])).filter(Boolean).join(", ")}</p></div>`).join("")}</div>`;
@@ -466,10 +486,10 @@ function render(){
  clearInterval(timer);t=T[L];document.documentElement.lang=L;$("lang").textContent=L==="en"?"Français":"English";$("quit").textContent=t.quit;$("quit").hidden=S.v==="home"||S.v==="end";
  const m=total();$("depth").textContent=S.v==="home"?"":num(m)+" µm";depth(m);const c=$("card");
  if(S.v==="home"){const n=streak(),b=Object.values(hist).map(r=>r.reduce((a,x)=>a+x.p*10,0)),done=hist[dayNo()];
-  c.innerHTML=`<div class="hero"><div><span class="eyebrow">${t.kicker}</span><h1>${t.h}</h1><p>${t.p}</p></div><div class="bob">${cell(5)}</div></div>
+  c.innerHTML=`<div class="hero"><div><span class="eyebrow">${t.kicker}</span><h1>${t.h}</h1><p>${t.p}</p><p class="hero-rule">${L==="en"?"Rare answers take you deeper.":"Les réponses rares te font plonger."}</p></div><div class="bob">${cell(5)}</div></div>
   <div class="row"><button class="go" id="daily">${done?t.seen:t.daily}</button>${n>1?`<b>${t.streak(n)}</b>`:""}${b.length?`<span>${t.best}: ${num(Math.max(...b))} µm</span>`:""}</div>
   <p style="margin-top:22px;font-weight:600">${t.pick}</p><div class="chips">${["all","cell","gene","meta","body","micro","life"].map(k=>`<button data-t="${k}" aria-pressed="${k===topic}">${t[k]}</button>`).join("")}<button class="go" id="prac">${t.prac}</button></div>
-  <div class="tiers">${PTS.map((p,i)=>`<div>${cell(i)}<b>${num(p*10)} µm</b><span>${t.tiers[i]}</span></div>`).join("")}</div><p class="fine">${t.fine}</p>`;
+  <details class="fold scale"><summary>${L==="en"?"How scoring works":"Comment le score fonctionne"}</summary><div class="tiers">${PTS.map((p,i)=>`<div>${cell(i)}<b>${num(p*10)} µm</b><span>${t.tiers[i]}</span></div>`).join("")}</div><p class="fine">${t.fine}</p></details>`;
   $("daily").onclick=()=>{const d=dayNo();if(hist[d]){S={v:"end",day:d,set:hist[d].map(x=>x.q),r:hist[d]};render()}else play(dailySet(d),d)};
   $("prac").onclick=practice;c.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{topic=b.dataset.t;put("topic",topic);c.querySelectorAll("[data-t]").forEach(x=>x.setAttribute("aria-pressed",x===b))});return}
  if(S.v==="ask"){const q=Q[S.set[S.i]];
@@ -477,13 +497,13 @@ function render(){
   <form id="f"><input id="a" aria-label="${t.ph}" placeholder="${t.ph}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><button class="go" id="send">${t.go}</button><button type="button" id="pass">${t.pass}</button></form><p id="msg" role="status"></p>`;
   $("a").value=draft;$("a").oninput=e=>draft=e.target.value;$("f").onsubmit=e=>{e.preventDefault();submit()};$("pass").onclick=()=>settle(-1);tick();timer=setInterval(tick,100);return}
  if(S.v==="show"){const q=Q[S.set[S.i]],r=S.r[S.i],a=q.list[r.a],last=S.i===S.set.length-1;
-  c.innerHTML=`<div class="got"><div class="bob">${cell(a?a.tier:-1)}</div><div>${a?`<h2>${esc(a[L])}</h2><p class="num">+${num(r.p*10)} µm</p><p>${a.tier===5?`<b>${t.one}</b> `:""}${t.tiers[a.tier]}</p>`:`<h2>${t.miss}</h2><p>${t.missp}</p>`}</div></div>
-  <div class="row"><button class="go" id="next">${last?t.end:t.next}</button></div>${learn(q)}<p style="margin-top:18px;font-weight:700">${t.could}</p>${answers(q,r.a)}${feedback(q,r.misses||[])}`;
+  c.innerHTML=`<div class="got"><div class="bob">${cell(a?a.tier:-1)}</div><div>${a?`<h2>${esc(a[L])}</h2><p class="num">+${num(r.p*10)} µm <span class="tier-name">${t.tiers[a.tier]}</span></p>`:`<h2>${t.miss}</h2><p>${t.missp}</p>`}</div></div>
+  <div class="row"><button class="go" id="next">${last?t.end:t.next}</button></div><details class="fold science"><summary>${L==="en"?"Science behind the question":"Comprendre la science"}</summary>${learn(q)}</details><details class="fold alternatives"><summary>${L==="en"?"Explore accepted answers":"Explorer les réponses acceptées"}</summary>${answers(q,r.a)}</details>${feedback(q,r.misses||[])}`;
   bindFeedback(q,r.misses||[]);$("next").onclick=next;$("next").focus({preventScroll:true});return}
  const w=m>=6300?6:m>=5400?5:m>=4400?4:m>=3300?3:m>=2200?2:m>=1000?1:0;
  c.innerHTML=`<p style="font-weight:700">${S.day!=null?t.tdy+" #"+(S.day+1):t.prac}</p><p class="num big">${num(m)} µm</p><h2>${t.where[w]}</h2>
  <div class="row"><button class="go" id="share">${t.share}</button><button id="again">${t.again}</button><button id="home">${t.home}</button></div><p id="msg" role="status"></p>
- <ul class="res">${S.r.map(x=>{const q=Q[x.q],a=q.list[x.a];return `<li>${cell(a?a.tier:-1)}<span>${esc(a?a[L]:t.no2)}<small>${esc(q[L])}</small></span><b>${num(x.p*10)}</b></li>`}).join("")}</ul>${S.day!=null?`<p class="fine">${t.come}</p>`:""}`;
+ <details class="fold"><summary>${L==="en"?"Review your answers":"Revoir tes réponses"}</summary><ul class="res">${S.r.map(x=>{const q=Q[x.q],a=q.list[x.a];return `<li>${cell(a?a.tier:-1)}<span>${esc(a?a[L]:t.no2)}<small>${esc(q[L])}</small></span><b>${num(x.p*10)}</b></li>`}).join("")}</ul></details>${S.day!=null?`<p class="fine">${t.come}</p>`:""}`;
  $("share").onclick=async()=>{try{await navigator.clipboard.writeText(shareText());$("share").textContent=t.copied}catch{$("msg").innerHTML=esc(t.nocopy)+`<pre style="user-select:all;white-space:pre-wrap;color:var(--ink)">${esc(shareText())}</pre>`}};
  $("again").onclick=practice;$("home").onclick=()=>{S={v:"home"};render()};
 }

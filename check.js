@@ -1,5 +1,6 @@
 // Checks data.js: every prompt needs text in both languages, a fact, and six non-empty tiers with no repeated answer.
-const PROMPTS = require("./data.js");
+const {EXTRA_PROMPTS, EXTRA_INSIGHTS, EXTRA_READING} = require("./content-v3.js");
+const PROMPTS = [...require("./data.js"), ...EXTRA_PROMPTS];
 const problems = [];
 PROMPTS.forEach(([topic, en, fr, raw, noteEn, noteFr], n) => {
   if (![topic, en, fr, raw, noteEn, noteFr].every(Boolean)) problems.push(`Prompt ${n}: a field is missing`);
@@ -13,5 +14,7 @@ PROMPTS.forEach(([topic, en, fr, raw, noteEn, noteFr], n) => {
     seen.add(name);
   });
 });
+if (EXTRA_PROMPTS.length !== EXTRA_INSIGHTS.length || EXTRA_PROMPTS.length !== EXTRA_READING.length) problems.push("Expansion prompts, explanations and reading links are misaligned.");
+EXTRA_INSIGHTS.forEach((x,i)=>{if(x.length!==4||x.some(y=>typeof y!=="string"||!y.trim()))problems.push("Expansion explanation "+i+" is incomplete.")});
 console.log(problems.length ? problems.join("\n") : `${PROMPTS.length} prompts, no problems found.`);
 process.exit(problems.length ? 1 : 0);
