@@ -59,6 +59,12 @@ input{flex:1;font:600 19px "Nunito Sans",sans-serif;min-height:54px;padding:8px 
 .res svg{width:40px}.res small{display:block;font-size:14px;color:var(--soft);line-height:1.3}.res b{font:700 19px "Baloo 2",sans-serif}
 .big{font-size:clamp(48px,12vw,80px);font-weight:800;color:var(--red)}
 .fine{font-size:14px;color:var(--soft);margin-top:16px}
+.feedback{margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.feedback summary{cursor:pointer;font-weight:700;color:var(--red)}
+.feedback label{display:block;font-weight:700;margin:12px 0 6px}
+.feedback input{width:100%;font-size:16px;min-height:44px}
+.feedback .fine{margin-top:8px}.feedback .row{margin-top:10px}
+.feedback button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:560px){.hero{display:flex;flex-direction:column-reverse;align-items:flex-start;gap:8px}.hero .bob{width:84px}.tiers{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}.got{grid-template-columns:72px minmax(0,1fr)}main{padding-right:52px}form{flex-wrap:wrap}form button{flex:1}input{flex:1 0 100%}}
 </style>
 <section id="card" aria-live="polite"></section>
@@ -71,7 +77,7 @@ const T={en:{
  h:"How deep can your biology go?",p:"Seven prompts, 25 seconds each. Any correct answer counts, but the rarer it is, the deeper you dive: from the skin to DNA, 7,000 µm down.",
  daily:"Play today's dive",seen:"See today's dive",prac:"Practice",pick:"Practice as often as you like, on any topic:",all:"Everything",cell:"Cells",gene:"Genetics",meta:"Metabolism",body:"Human body",micro:"Microbes",life:"Living world &amp; stats",
  tiers:["Red blood cell","Platelet","Neutrophil","Eosinophil","Basophil","Stem cell"],
- q:"Prompt",ready:"Get ready…",go:"Dive",ph:"Type your answer",pass:"Pass",s:"s",no:x=>`“${x}” isn't on my list. Try another.`,vague:"Type a word first.",
+ q:"Prompt",ready:"Get ready…",go:"Dive",ph:"Type your answer",pass:"Pass",s:"s",no:x=>`“${x}” isn't on my list. Try another, or report it after the prompt.`,flag:"Flag a missing answer",flagLabel:"Answer to review",flagHint:"If the answer is biologically valid, open a prefilled public GitHub issue. Review it before posting; a GitHub account is required. Do not include personal details.",flagOpen:"Open report on GitHub ↗",flagCopy:"Copy report",flagAlready:"This answer is already recognized by the game.",flagChoose:"Other rejected answers:",flagCopied:"Report copied.",flagCopyFail:"Copy the report below:",vague:"Type a word first.",
  miss:"No answer this time",missp:"You stay at the same depth.",next:"Next prompt",end:"See my dive",could:"What you could have said, rarest first",
  one:"One in a trillion!",quit:"Quit",share:"Copy result",copied:"Copied",nocopy:"Copy was blocked. Select the text below:",home:"Home",again:"Practice again",
  where:["You barely broke the skin","You reached living tissue","You're drifting in a capillary","You slipped through the membrane","You're deep in the cytoplasm","You made it into the nucleus","You touched the DNA"],
@@ -81,7 +87,7 @@ fr:{
  h:"Jusqu'où descend ta biologie ?",p:"Sept questions, 25 secondes chacune. Toute bonne réponse compte, mais plus elle est rare, plus tu plonges : de la peau à l'ADN, 7 000 µm plus bas.",
  daily:"Jouer la plongée du jour",seen:"Revoir la plongée du jour",prac:"Entraînement",pick:"Entraîne-toi autant que tu veux, sur le thème de ton choix :",all:"Tout",cell:"Cellule",gene:"Génétique",meta:"Métabolisme",body:"Corps humain",micro:"Microbes",life:"Vivant et stats",
  tiers:["Globule rouge","Plaquette","Neutrophile","Éosinophile","Basophile","Cellule souche"],
- q:"Question",ready:"Prépare-toi…",go:"Plonger",ph:"Écris ta réponse",pass:"Passer",s:"s",no:x=>`« ${x} » n'est pas dans ma liste. Essaie autre chose.`,vague:"Écris d'abord un mot.",
+ q:"Question",ready:"Prépare-toi…",go:"Plonger",ph:"Écris ta réponse",pass:"Passer",s:"s",no:x=>`« ${x} » n'est pas dans ma liste. Essaie autre chose ou signale-la après la question.`,flag:"Signaler une réponse manquante",flagLabel:"Réponse à vérifier",flagHint:"Si la réponse est biologiquement correcte, ouvre un signalement GitHub public prérempli. Relis-le avant de le publier ; un compte GitHub est nécessaire. N'inclus pas de données personnelles.",flagOpen:"Ouvrir le signalement GitHub ↗",flagCopy:"Copier le signalement",flagAlready:"Cette réponse est déjà reconnue par le jeu.",flagChoose:"Autres réponses refusées :",flagCopied:"Signalement copié.",flagCopyFail:"Copie le signalement ci-dessous :",vague:"Écris d'abord un mot.",
  miss:"Pas de réponse cette fois",missp:"Tu restes à la même profondeur.",next:"Question suivante",end:"Voir ma plongée",could:"Ce que tu aurais pu dire, du plus rare au plus courant",
  one:"Une sur mille milliards !",quit:"Quitter",share:"Copier le résultat",copied:"Copié",nocopy:"Copie bloquée. Sélectionne le texte ci-dessous :",home:"Accueil",again:"Rejouer un entraînement",
  where:["Tu as à peine percé la peau","Tu as atteint le tissu vivant","Tu dérives dans un capillaire","Tu as franchi la membrane","Tu es au cœur du cytoplasme","Tu es entrée dans le noyau","Tu as touché l'ADN"],
@@ -161,19 +167,49 @@ const cell=i=>`<svg viewBox="0 0 100 100" aria-hidden="true">${i<0?NONE:BODY[i]}
 
 /* ---------- state: S is plain JSON, everything on screen comes from it ---------- */
 let S={v:"home"},topic=get("topic")||"all",timer=0,draft="";
+const MAX_REPORT_ANSWER=160;
+function rememberMiss(x){
+ const value=x.trim().slice(0,MAX_REPORT_ANSWER);if(!value)return;
+ const list=S.misses||(S.misses=[]);if(!list.includes(value)){list.push(value);if(list.length>8)list.shift()}
+}
+function reportText(q,value){
+ return ["Deep Cell — missing answer / réponse manquante","Prompt: "+q.en,"Question : "+q.fr,"Answer / Réponse : "+value,"","Why it should be accepted / Pourquoi cette réponse est correcte :",""].join("\n")
+}
+function reportUrl(q,value){
+ const url=new URL("https://github.com/1TheWebWizard1/deep-cell/issues/new");
+ url.searchParams.set("title","Missing answer: "+q.en);url.searchParams.set("body",reportText(q,value));return url.href
+}
+function feedback(q,misses=[]){
+ const last=misses.at(-1)||"";
+ return `<details class="feedback" ${last?"open":""}><summary>${t.flag}</summary>
+ <p class="fine">${t.flagHint}</p>
+ <label for="flag-answer">${t.flagLabel}</label><input id="flag-answer" maxlength="${MAX_REPORT_ANSWER}" value="${esc(last)}" autocomplete="off">
+ ${misses.length>1?`<p class="fine">${t.flagChoose}</p><div class="chips">${misses.map((x,i)=>`<button type="button" data-miss="${i}">${esc(x)}</button>`).join("")}</div>`:""}
+ <div class="row"><button id="flag-open" class="go" type="button">${t.flagOpen}</button><button id="flag-copy" type="button">${t.flagCopy}</button></div><p id="flag-status" class="fine" role="status"></p><pre id="flag-fallback" hidden style="white-space:pre-wrap;overflow-wrap:anywhere;user-select:all"></pre></details>`
+}
+function bindFeedback(q,misses=[]){
+ const input=$("flag-answer"),open=$("flag-open"),copy=$("flag-copy"),status=$("flag-status"),fallback=$("flag-fallback");
+ const value=()=>input.value.trim().slice(0,MAX_REPORT_ANSWER);
+ const sync=()=>{const x=value(),known=x&&match(q,x)>=0;open.disabled=copy.disabled=!x||!!known;status.textContent=known?t.flagAlready:"";fallback.hidden=true};
+ input.oninput=sync;
+ document.querySelectorAll("[data-miss]").forEach(b=>b.onclick=()=>{input.value=misses[Number(b.dataset.miss)];sync();input.focus()});
+ open.onclick=()=>{const x=value();if(x&&match(q,x)<0)window.open(reportUrl(q,x),"_blank","noopener,noreferrer")};
+ copy.onclick=async()=>{const x=value();if(!x||match(q,x)>=0)return;const content=reportText(q,x);try{await navigator.clipboard.writeText(content);status.textContent=t.flagCopied}catch{status.textContent=t.flagCopyFail;fallback.textContent=content;fallback.hidden=false}};
+ sync()
+}
 const total=()=>(S.r||[]).reduce((a,x)=>a+x.p*10,0), num=n=>n.toLocaleString(L==="fr"?"fr-FR":"en-GB");
 function depth(m){const f=m/7000;$("world").style.transform=`translateY(${-f*600/7}%)`;$("gauge").firstElementChild.style.height=f*100+"%";$("gauge").lastElementChild.style.top=`calc(${f} * (100% - 34px))`}
-const play=(set,day)=>{S={v:"ask",set,day,i:0,r:[],t0:Date.now()+PRE*1000};draft="";render();$("a")?.focus()};
+const play=(set,day)=>{S={v:"ask",set,day,i:0,r:[],misses:[],t0:Date.now()+PRE*1000};draft="";render();$("a")?.focus()};
 const practice=()=>{let ids=Q.filter(q=>topic==="all"||q.topic===topic).map(q=>q.id);ids=shuffle(ids,Math.random);play(ids.slice(0,7),null)};
 function streak(){let n=0,d=dayNo();if(!hist[d])d--;while(hist[d]){n++;d--}return n}
 function settle(hit){ // hit = index in list, or -1
- clearInterval(timer);const q=Q[S.set[S.i]];S.r.push({q:q.id,a:hit,p:hit<0?0:PTS[q.list[hit].tier]});S.v="show";draft="";render();
- if(S.i===S.set.length-1&&S.day!=null){hist[S.day]=S.r;put("daily",hist)}}
+ clearInterval(timer);const q=Q[S.set[S.i]];S.r.push({q:q.id,a:hit,p:hit<0?0:PTS[q.list[hit].tier],misses:S.misses||[]});S.misses=[];S.v="show";draft="";render();
+ if(S.i===S.set.length-1&&S.day!=null){hist[S.day]=S.r.map(({q,a,p})=>({q,a,p}));put("daily",hist)}}
 function submit(){if(S.v!=="ask"||Date.now()<S.t0)return;const x=$("a").value.trim();if(!x){$("msg").textContent=t.vague;return}
- const h=match(Q[S.set[S.i]],x);if(h>=0)settle(h);else{$("msg").textContent=t.no(x);$("a").value=draft="";$("a").focus()}}
+ const h=match(Q[S.set[S.i]],x);if(h>=0)settle(h);else{rememberMiss(x);$("msg").textContent=t.no(x);$("a").value=draft="";$("a").focus()}}
 function tick(){const now=Date.now(),left=(S.t0+SECS*1000-now)/1000,wait=now<S.t0;if(!$("sec"))return;
  $("sec").textContent=wait?`${t.ready} ${Math.ceil((S.t0-now)/1000)}`:`${Math.max(0,Math.ceil(left))} ${t.s}`;$("fill").style.width=(wait?100:Math.max(0,left/SECS*100))+"%";$("send").disabled=wait;
- if(left<=0){const x=$("a").value.trim();settle(x?match(Q[S.set[S.i]],x):-1)}}
+ if(left<=0){const x=$("a").value.trim(),h=x?match(Q[S.set[S.i]],x):-1;if(x&&h<0)rememberMiss(x);settle(h)}}
 function next(){if(S.i<S.set.length-1){S.i++;S.v="ask";S.t0=Date.now()+PRE*1000;render();$("a").focus()}else{S.v="end";render()}}
 const shareText=()=>`Deep Cell ${S.day!=null?"#"+(S.day+1):"("+t.prac.toLowerCase()+")"}\n${num(total())} / ${num(S.set.length*1000)} µm\n${S.r.map(x=>x.a<0?"⚫":["🔴","🟡","⚪","🟠","🔵","🌟"][Q[x.q].list[x.a].tier]).join("")}`;
 const answers=(q,mine)=>`<div class="list" tabindex="0" role="region" aria-label="${esc(t.could)}">${[5,4,3,2,1,0].map(k=>`<div>${cell(k)}<b>${PTS[k]*10}</b><p>${q.list.map((a,i)=>a.tier!==k?"":i===mine?`<mark>${esc(a[L])}</mark>`:esc(a[L])).filter(Boolean).join(", ")}</p></div>`).join("")}</div>`;
@@ -193,8 +229,8 @@ function render(){
   $("a").value=draft;$("a").oninput=e=>draft=e.target.value;$("f").onsubmit=e=>{e.preventDefault();submit()};$("pass").onclick=()=>settle(-1);tick();timer=setInterval(tick,100);return}
  if(S.v==="show"){const q=Q[S.set[S.i]],r=S.r[S.i],a=q.list[r.a],last=S.i===S.set.length-1;
   c.innerHTML=`<div class="got"><div class="bob">${cell(a?a.tier:-1)}</div><div>${a?`<h2>${esc(a[L])}</h2><p class="num">+${num(r.p*10)} µm</p><p>${a.tier===5?`<b>${t.one}</b> `:""}${t.tiers[a.tier]}</p>`:`<h2>${t.miss}</h2><p>${t.missp}</p>`}</div></div>
-  <div class="row"><button class="go" id="next">${last?t.end:t.next}</button></div><p class="note">${esc(L==="fr"?q.nf:q.ne)}</p><p style="margin-top:18px;font-weight:700">${t.could}</p>${answers(q,r.a)}`;
-  $("next").onclick=next;$("next").focus({preventScroll:true});return}
+  <div class="row"><button class="go" id="next">${last?t.end:t.next}</button></div><p class="note">${esc(L==="fr"?q.nf:q.ne)}</p><p style="margin-top:18px;font-weight:700">${t.could}</p>${answers(q,r.a)}${feedback(q,r.misses||[])}`;
+  bindFeedback(q,r.misses||[]);$("next").onclick=next;$("next").focus({preventScroll:true});return}
  const w=m>=6300?6:m>=5400?5:m>=4400?4:m>=3300?3:m>=2200?2:m>=1000?1:0;
  c.innerHTML=`<p style="font-weight:700">${S.day!=null?t.tdy+" #"+(S.day+1):t.prac}</p><p class="num big">${num(m)} µm</p><h2>${t.where[w]}</h2>
  <div class="row"><button class="go" id="share">${t.share}</button><button id="again">${t.again}</button><button id="home">${t.home}</button></div><p id="msg" role="status"></p>
