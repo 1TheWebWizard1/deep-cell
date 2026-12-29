@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Deep Cell</title>
+<meta name="claude:search" content="A biology trivia game in the style of Krillion. Seven open prompts, 25 seconds each: the rarer your correct answer, the deeper you dive, from skin down to DNA. Has a daily dive, unlimited practice by topic, and prompts and answers in English and French. Looks like an illustrated descent through tissue with small blood-cell characters.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito+Sans:wght@400;600;700&display=swap">
+<style>
+/* One fixed palette, flesh to nucleus, in both themes: the dive itself is the light-to-dark change. */
+:root{color-scheme:light;--paper:#fff8f2;--ink:#3a0f1c;--soft:#7a4a52;--line:#ecd5cb;--red:#c8203a;--lime:#d3f04a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#f6b79c;color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num,button{font-family:"Baloo 2","Trebuchet MS",sans-serif;line-height:1.08;margin:0}
+button{font-size:17px;font-weight:700;min-height:44px;border:0;border-radius:14px;padding:10px 18px;cursor:pointer;color:var(--ink);background:#f7e3d8}
+button:hover{filter:brightness(.96)}button.go{background:var(--red);color:#fff}
+:focus-visible{outline:3px solid #1b6fd0;outline-offset:2px}
+p{margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#scene{position:fixed;inset:0;overflow:hidden;z-index:-1}
+#world{position:absolute;left:0;right:0;top:0;height:700%;transition:transform 1.6s cubic-bezier(.3,.7,.2,1)}
+#world svg{position:absolute;left:0;width:100%;height:14.35%;display:block}
+main{max-width:760px;margin:auto;padding:14px 58px 40px 16px;min-height:100%;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;margin-bottom:18px;background:var(--paper);border-radius:16px;padding:6px 8px 6px 16px}
+header b{font:800 21px/1 "Baloo 2",sans-serif;flex:1}
+header button{padding:6px 12px;font-size:15px}
+#card{margin-block:auto;background:var(--paper);border-radius:26px;padding:clamp(18px,4vw,32px);box-shadow:0 10px 0 #3a0f1c2e}
+#gauge{position:fixed;right:10px;top:14px;bottom:14px;width:34px;border-radius:17px;background:#fff8f2;overflow:hidden}
+#gauge i{position:absolute;left:0;right:0;top:0;background:linear-gradient(#f39a7d,#c8203a 45%,#3c0f33);transition:height 1.6s cubic-bezier(.3,.7,.2,1)}
+#gauge span{position:absolute;left:9px;right:9px;height:2px;background:#3a0f1c55}
+#gauge svg{position:absolute;left:0;width:34px;height:34px;transition:top 1.6s cubic-bezier(.3,.7,.2,1)}
+</style>
+<div id="scene" aria-hidden="true"><div id="world"></div></div>
+<div id="gauge" aria-hidden="true"></div>
+<main>
+<header><b>Deep Cell</b><span id="depth" class="num" style="font-size:18px;font-weight:700"></span><button id="lang"></button><button id="quit" hidden></button></header>
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 168px;gap:16px;align-items:center}
+.hero h1{font-size:clamp(32px,6vw,48px);font-weight:800;margin-bottom:10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+.bob{animation:bob 3.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-8px)}}
+.tiers{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:24px;padding-top:18px;border-top:2px solid var(--line);text-align:center}
+.tiers svg{width:min(56px,100%)}.tiers b{display:block;font:700 18px/1.1 "Baloo 2",sans-serif}.tiers span{font-size:13px;line-height:1.2;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chips button[aria-pressed=true]{background:var(--ink);color:#fff}.chips button{font-size:15px;padding:8px 14px}
+h2{font-size:clamp(26px,5vw,38px);font-weight:700}
+.top{display:flex;justify-content:space-between;color:var(--soft);font-weight:700;margin-bottom:12px}
+.bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin:22px 0 14px}.bar i{display:block;height:100%;background:var(--red);border-radius:7px}
+form{display:flex;gap:10px}
+input{flex:1;font:600 19px "Nunito Sans",sans-serif;min-height:54px;padding:8px 16px;border:2px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink)}
+#msg{min-height:26px;margin-top:10px;font-weight:600;color:#a3122b}
+.got{display:grid;grid-template-columns:104px minmax(0,1fr);gap:18px;align-items:center}
+.got .num{font-size:34px;font-weight:800;color:var(--red)}
+.note{background:#fde6d8;border-radius:14px;padding:12px 16px;margin-top:16px}
+.list{margin-top:16px;max-height:300px;overflow:auto;border-top:2px solid var(--line)}
+.list div{display:grid;grid-template-columns:44px 40px minmax(0,1fr);gap:8px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start}
+.list svg{width:36px}.list b{font:700 18px/36px "Baloo 2",sans-serif}.list p{padding-top:5px}.list mark{background:var(--lime);color:var(--ink);border-radius:4px;padding:0 3px}
+.res{list-style:none;padding:0;margin:18px 0 0}.res li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;padding:9px 0;border-top:1px solid var(--line);align-items:center}
+.res svg{width:40px}.res small{display:block;font-size:14px;color:var(--soft);line-height:1.3}.res b{font:700 19px "Baloo 2",sans-serif}
+.big{font-size:clamp(48px,12vw,80px);font-weight:800;color:var(--red)}
+.fine{font-size:14px;color:var(--soft);margin-top:16px}
+@media(max-width:560px){.hero{display:flex;flex-direction:column-reverse;align-items:flex-start;gap:8px}.hero .bob{width:84px}.tiers{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}.got{grid-template-columns:72px minmax(0,1fr)}main{padding-right:52px}form{flex-wrap:wrap}form button{flex:1}input{flex:1 0 100%}}
+</style>
+<section id="card" aria-live="polite"></section>
+</main>
+<script src="data.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), PTS=[10,25,45,65,85,100], SECS=25, PRE=3;
+const T={en:{
+ h:"How deep can your biology go?",p:"Seven prompts, 25 seconds each. Any correct answer counts, but the rarer it is, the deeper you dive: from the skin to DNA, 7,000 µm down.",
+ daily:"Play today's dive",seen:"See today's dive",prac:"Practice",pick:"Practice as often as you like, on any topic:",all:"Everything",cell:"Cells",gene:"Genetics",meta:"Metabolism",body:"Human body",micro:"Microbes",life:"Living world &amp; stats",
+ tiers:["Red blood cell","Platelet","Neutrophil","Eosinophil","Basophil","Stem cell"],
+ q:"Prompt",ready:"Get ready…",go:"Dive",ph:"Type your answer",pass:"Pass",s:"s",no:x=>`“${x}” isn't on my list. Try another.`,vague:"Type a word first.",
+ miss:"No answer this time",missp:"You stay at the same depth.",next:"Next prompt",end:"See my dive",could:"What you could have said, rarest first",
+ one:"One in a trillion!",quit:"Quit",share:"Copy result",copied:"Copied",nocopy:"Copy was blocked. Select the text below:",home:"Home",again:"Practice again",
+ where:["You barely broke the skin","You reached living tissue","You're drifting in a capillary","You slipped through the membrane","You're deep in the cytoplasm","You made it into the nucleus","You touched the DNA"],
+ streak:n=>`${n}-day streak`,best:"Best daily dive",no2:"No answer",
+ fine:"The six tiers follow how rare each cell is in your blood. Answer rarity is an estimate, not live player data, and a correct answer can be missing from the lists.",tdy:"Daily dive",come:"A new dive arrives at midnight."},
+fr:{
+ h:"Jusqu'où descend ta biologie ?",p:"Sept questions, 25 secondes chacune. Toute bonne réponse compte, mais plus elle est rare, plus tu plonges : de la peau à l'ADN, 7 000 µm plus bas.",
+ daily:"Jouer la plongée du jour",seen:"Revoir la plongée du jour",prac:"Entraînement",pick:"Entraîne-toi autant que tu veux, sur le thème de ton choix :",all:"Tout",cell:"Cellule",gene:"Génétique",meta:"Métabolisme",body:"Corps humain",micro:"Microbes",life:"Vivant et stats",
+ tiers:["Globule rouge","Plaquette","Neutrophile","Éosinophile","Basophile","Cellule souche"],
+ q:"Question",ready:"Prépare-toi…",go:"Plonger",ph:"Écris ta réponse",pass:"Passer",s:"s",no:x=>`« ${x} » n'est pas dans ma liste. Essaie autre chose.`,vague:"Écris d'abord un mot.",
+ miss:"Pas de réponse cette fois",missp:"Tu restes à la même profondeur.",next:"Question suivante",end:"Voir ma plongée",could:"Ce que tu aurais pu dire, du plus rare au plus courant",
+ one:"Une sur mille milliards !",quit:"Quitter",share:"Copier le résultat",copied:"Copié",nocopy:"Copie bloquée. Sélectionne le texte ci-dessous :",home:"Accueil",again:"Rejouer un entraînement",
+ where:["Tu as à peine percé la peau","Tu as atteint le tissu vivant","Tu dérives dans un capillaire","Tu as franchi la membrane","Tu es au cœur du cytoplasme","Tu es entrée dans le noyau","Tu as touché l'ADN"],
+ streak:n=>`${n} jours d'affilée`,best:"Meilleure plongée du jour",no2:"Pas de réponse",
+ fine:"Les six paliers suivent la rareté de chaque cellule dans ton sang. La rareté des réponses est une estimation, pas une donnée de joueurs en direct, et une bonne réponse peut manquer aux listes.",tdy:"Plongée du jour",come:"Une nouvelle plongée arrive à minuit."}};
+T.fr.where[5]="Te voilà dans le noyau";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+
+/* ---------- storage ---------- */
+const get=k=>{try{return JSON.parse(localStorage.getItem("deepcell."+k))}catch{return null}};
+const put=(k,v)=>{try{localStorage.setItem("deepcell."+k,JSON.stringify(v))}catch{}};
+let L=get("lang")||((navigator.language||"").startsWith("fr")?"fr":"en"), t=T[L], hist=get("daily")||{};
+
+/* ---------- answers ---------- */
+const GREEK={"α":"alpha","β":"beta","γ":"gamma","δ":"delta","ω":"omega","µ":"mu","œ":"oe","æ":"ae","²":"2","₂":"2"};
+const words=s=>s.toLowerCase().replace(/[αβγδωµœæ²₂]/g,c=>GREEK[c]).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/['’]s\b/g,"").replace(/[^a-z0-9]+/g," ").trim().split(" ").map(w=>w.length>3?w.replace(/s$/,""):w);
+const SMALL=new Set("the a an le la les l un une de du des d of".split(" "));
+const GENERIC=new Set("cell cellule hormone enzyme vitamin vitamine muscle bone os nerf nerve virus gland glande syndrome disease maladie protein proteine acid acide phase vein veine artery artere test loi distribution pathway voie gene body corp".split(" "));
+const keys=s=>{let w=words(s);const all=w.join("");const a=w.length>1?w.filter((x,i)=>!SMALL.has(x)||(x==="a"||x==="d")&&i===w.length-1).join(""):all;
+  const g=w.length>1?w.filter((x,i)=>!GENERIC.has(x)&&(!SMALL.has(x)||(x==="a"||x==="d")&&i===w.length-1)).join(""):"";return [all,a,g].filter(Boolean)};
+const Q=PROMPTS.map(([topic,en,fr,raw,ne,nf,mode],id)=>{
+  const list=[],map=new Map(),weak=new Map();
+  raw.trim().split("\n").forEach((line,tier)=>line.split(";").forEach(x=>{
+    const n=x.split("/").map(s=>s.trim()),a={en:n[0],fr:n[1]||n[0],tier},i=list.push(a)-1;
+    n.forEach(s=>{const k=keys(s);k.slice(0,2).forEach(y=>map.has(y)||map.set(y,i));k[2]&&(weak.has(k[2])||weak.set(k[2],i));
+      if(mode){const w=words(s),y=mode==="last"?w.at(-1):w[0];y.length>3&&(weak.has(y)||weak.set(y,i))}})}));
+  return {id,topic,en,fr,ne,nf,mode,list,map,weak}});
+const EVERY=new Set(Q.flatMap(q=>[...q.map.keys()]));
+"thiamine thymine adenosine adenine uracil guanosine cytidine ilium ileum lamin laminin".split(" ").forEach(x=>EVERY.add(x));
+function dist(a,b,max){if(Math.abs(a.length-b.length)>max)return 9;let p=[...Array(b.length+1).keys()],pp;
+  for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])c[j]=Math.min(c[j],pp[j-2]+1)}pp=p;p=c}return p[b.length]}
+function match(q,s){const k=keys(s);if(!k.length)return -1;
+  for(const x of k)if(q.map.has(x))return q.map.get(x);
+  for(const x of k)if(q.weak.has(x))return q.weak.get(x);
+  if(q.mode){const w=words(s),y=q.mode==="last"?w.at(-1):w[0];if(w.length>1&&q.weak.has(y))return q.weak.get(y)}
+  // small spelling slips only, and never when the word is a real answer to something else
+  const x=k[0];if(EVERY.has(x)||/\d/.test(x))return -1;
+  const max=x.length>=10?2:x.length>=6?1:0;if(!max)return -1;
+  let best=max+1,hit=-1,tie=false;
+  for(const m of [q.map,q.weak])for(const [y,i] of m){if(y.length<6)continue;const d=dist(x,y,max);if(d<best){best=d;hit=i;tie=false}else if(d===best&&i!==hit)tie=true}
+  return best<=max&&!tie?hit:-1}
+
+/* ---------- which prompts ---------- */
+const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let x=Math.imul(a^a>>>15,1|a);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296};
+const shuffle=(a,r)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const dayNo=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5-Date.UTC(2026,11,28)/864e5};
+const dailySet=n=>{const per=Math.floor(Q.length/7),c=Math.floor(n/per),i=((n%per)+per)%per;return shuffle(Q.map(q=>q.id),rng(c*7919+17)).slice(i*7,i*7+7)};
+
+/* ---------- drawings ---------- */
+const face=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="-9" cy="0" rx="4.2" ry="5.4" fill="#2a0a16"/><ellipse cx="9" cy="0" rx="4.2" ry="5.4" fill="#2a0a16"/><circle cx="-7.6" cy="-2" r="1.5" fill="#fff"/><circle cx="10.4" cy="-2" r="1.5" fill="#fff"/><path d="M-5 8q5 5 10 0" fill="none" stroke="#2a0a16" stroke-width="2.4" stroke-linecap="round"/></g>`;
+const dots=(c,n,r)=>Array.from({length:n},(_,i)=>{const a=i*2.4,d=9+31*Math.sqrt((i+.5)/n);return `<circle cx="${(50+d*Math.cos(a)).toFixed(1)}" cy="${(50+d*Math.sin(a)).toFixed(1)}" r="${r}" fill="${c}"/>`}).join("");
+const BODY=[
+ `<circle cx="50" cy="50" r="42" fill="#d9263f"/><path d="M50 92A42 42 0 0 0 92 50 46 46 0 0 1 14 72 42 42 0 0 0 50 92" fill="#a81530"/><ellipse cx="50" cy="50" rx="24" ry="22" fill="#ee6470"/>${face(50,48)}`,
+ `<path d="M50 12l8 13 16-7 1 17 15 5-9 13 10 13-16 5-3 16-15-5-11 11-9-13-17 3 1-17-13-9 12-11-5-15 17 1z" fill="#f2b63c" stroke="#f2b63c" stroke-width="7" stroke-linejoin="round"/><path d="M28 70q24 16 48-6l-3 18-15-5-11 11-9-13z" fill="#d4902a"/>${face(51,48)}`,
+ `<circle cx="50" cy="50" r="43" fill="#f3dfe6"/><path d="M50 93A43 43 0 0 0 93 50 48 48 0 0 1 12 70 43 43 0 0 0 50 93" fill="#dcb9c7"/><path d="M28 34c0-14 20-14 21-3s12-9 21-2 3 22-6 21-6-11-15-9-21 5-21-7" fill="#8257a8"/>${face(50,64)}`,
+ `<circle cx="50" cy="50" r="43" fill="#fbd3c3"/>${dots("#ee5a33",34,4.2)}<path d="M24 32c0-15 22-15 22 0 3 4 6 4 9 0 0-15 22-15 22 0s-20 16-23 5c-2-2-5-2-7 0-3 11-23 10-23-5" fill="#6d47a0"/><ellipse cx="50" cy="64" rx="22" ry="15" fill="#fbd3c3"/>${face(50,62)}`,
+ `<circle cx="50" cy="50" r="43" fill="#b9b4e6"/><path d="M26 34q24-22 48 0 4 18-24 14-28 4-24-14" fill="#7468bb"/>${dots("#2b2a86",38,4.8)}<ellipse cx="50" cy="63" rx="21" ry="15" fill="#d9d6f5"/>${face(50,61)}`,
+ `<g fill="#d3f04a"><path d="M50 0l7 14H43zM50 100l7-14H43zM0 50l14 7V43zM100 50l-14 7V43zM14 14l15 6-9 9zM86 14l-15 6 9 9zM14 86l15-6-9-9zM86 86l-15-6 9-9z"/></g><circle cx="50" cy="50" r="36" fill="#fff3c4"/><path d="M50 86A36 36 0 0 0 86 50 40 40 0 0 1 18 66 36 36 0 0 0 50 86" fill="#efd27a"/><circle cx="50" cy="50" r="24" fill="#e9836f"/>${face(50,49)}`];
+const NONE=`<circle cx="50" cy="50" r="40" fill="none" stroke="#c9a9a4" stroke-width="5" stroke-dasharray="10 9"/>`;
+const cell=i=>`<svg viewBox="0 0 100 100" aria-hidden="true">${i<0?NONE:BODY[i]}</svg>`;
+{ // seven layers, 1000 x 700 each
+ const r=rng(5),R=(a,b)=>a+r()*(b-a),n=(k,f)=>Array.from({length:k},(_,i)=>f(i)).join("");
+ const rbc=(x,y,s,a)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})"><ellipse rx="60" ry="44" fill="#d9263f"/><path d="M-60 0a60 44 0 0 0 120 0 66 40 0 0 1-120 0" fill="#9d1029"/><ellipse rx="32" ry="19" fill="#b3172f"/></g>`;
+ const mito=(x,y,a,s)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})"><rect x="-90" y="-42" width="180" height="84" rx="42" fill="#ef8a4a"/><rect x="-79" y="-31" width="158" height="62" rx="31" fill="#b9431f"/><path d="M-62-24v34q8 10 16 0v-34M-26-29v44q8 10 16 0v-44M10-29v44q8 10 16 0v-44M46-26v36q8 10 16 0v-34" fill="none" stroke="#f7b173" stroke-width="7"/></g>`;
+ const lipid=(y,f)=>n(26,i=>`<g transform="translate(${i*40+10} ${y}) scale(1 ${f})"><path d="M-6 14q-8 36 0 76M6 14q8 36 0 76" fill="none" stroke="#f0b48c" stroke-width="5"/><circle r="17" fill="#e8553f"/><circle cx="-5" cy="${-5*f}" r="5" fill="#ff9a80"/></g>`);
+ const LAY=[
+  `<rect width="1000" height="700" fill="#ffd9b8"/><circle cx="800" cy="130" r="80" fill="#fff1d6"/><path d="M0 330q160-50 330-10t330-14 340 20v374H0z" fill="#f6b79c"/><path d="M0 390q160-50 330-10t330-14 340 20v314H0z" fill="#ef9c80"/><path d="M0 520q80 40 160 0t160 0 160 0 160 0 160 0 200 0v180H0z" fill="#e57e69"/>${n(9,i=>`<path d="M${60+i*115} 560q-6-130 ${R(-4,20)|0}-240 q10-70 ${R(20,54)|0}-110" fill="none" stroke="#7b3b30" stroke-width="9" stroke-linecap="round"/><ellipse cx="${60+i*115}" cy="566" rx="16" ry="22" fill="#7b3b30"/>`)}`,
+  `<rect width="1000" height="700" fill="#e57e69"/>${n(16,i=>`<path d="M-20 ${i*46+10}q250 ${R(-90,90)|0} 510 0t530 ${R(-40,40)|0}" fill="none" stroke="${i%2?"#f3a48e":"#d4604f"}" stroke-width="${R(8,20)|0}"/>`)}${n(7,i=>{const x=80+i*140,y=R(80,620)|0;return `<path d="M${x-80} ${y}q50-34 80-26t80 26q-50 34-80 26t-80-26" fill="#ffc9b3"/><ellipse cx="${x}" cy="${y}" rx="22" ry="12" fill="#a63a55"/>`})}`,
+  `<rect width="1000" height="700" fill="#c8323f"/><path d="M0 90q250-60 500 0t500 0v520q-250 60-500 0T0 610z" fill="#8c1230"/>${n(8,i=>`<ellipse cx="${60+i*130}" cy="92" rx="60" ry="22" fill="#f08a7c"/><ellipse cx="${60+i*130}" cy="608" rx="60" ry="22" fill="#f08a7c"/>`)}${n(13,i=>rbc(30+i*78,R(170,530)|0,R(.6,1.25).toFixed(2),R(-50,50)|0))}`,
+  `<rect width="1000" height="350" fill="#7d1233"/><rect y="350" width="1000" height="350" fill="#0f4a52"/>${lipid(240,1)}${lipid(440,-1)}<g fill="#f2b63c"><path d="M250 200q50-40 60 60v170q-10 90-60 50-30-140 0-280"/><path d="M370 200q-50-40-50 60v170q0 90 50 50 30-140 0-280" fill="#d4902a"/></g><path d="M740 220q80-50 110 40v160q-40 100-110 40-40-120 0-240" fill="#8257a8"/>`,
+  `<rect width="1000" height="700" fill="#0f4a52"/>${n(60,i=>`<circle cx="${R(0,1000)|0}" cy="${R(0,700)|0}" r="${R(3,8)|0}" fill="#2f8a86"/>`)}${n(5,i=>`<path d="M600 ${90+i*36}q160-60 330 10" fill="none" stroke="#e8a13a" stroke-width="20" stroke-linecap="round"/>`)}${mito(160,170,-24,1.2)}${mito(390,560,16,1.05)}${mito(850,520,-40,1.25)}${mito(70,480,60,.8)}`,
+  `<rect width="1000" height="700" fill="#0f4a52"/><path d="M-60 170q560-240 1120 0v600H-60z" fill="#5b1a4d"/><path d="M-60 206q560-240 1120 0v600H-60z" fill="#3c0f33"/>${n(7,i=>`<rect x="${80+i*135}" y="${[104,72,56,50,58,76,108][i]}" width="42" height="50" rx="14" fill="#e8a13a"/>`)}<circle cx="730" cy="440" r="140" fill="#6d2059"/><circle cx="700" cy="410" r="86" fill="#8a2f6c"/>${n(6,i=>`<path d="M${R(40,460)|0} ${R(300,640)|0}q60-90 110 0t110 0" fill="none" stroke="#c86a97" stroke-width="13" stroke-linecap="round"/>`)}`,
+  `<rect width="1000" height="700" fill="#210820"/>${n(41,i=>{const x=i*25,a=i*.42,y1=350+170*Math.sin(a),y2=350-170*Math.sin(a);return `<path d="M${x} ${y1.toFixed(0)}V${y2.toFixed(0)}" stroke="${["#e8553f","#f2b63c","#4fb3a5","#c86a97"][i%4]}" stroke-width="9"/>`})}${[1,-1].map(f=>`<path d="M${n(101,i=>`${i*10} ${(350+f*170*Math.sin(i*.168)).toFixed(0)} `)}" fill="none" stroke="${f>0?"#d3f04a":"#8fb32a"}" stroke-width="20" stroke-linejoin="round"/>`).join("")}`];
+ $("world").innerHTML=LAY.map((g,i)=>`<svg viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" style="top:${(i*100/7).toFixed(3)}%">${g}</svg>`).join("");
+ $("gauge").innerHTML=`<i></i>${[1,2,3,4,5,6].map(i=>`<span style="top:${i*100/7}%"></span>`).join("")}${cell(2)}`;
+}
+
+/* ---------- state: S is plain JSON, everything on screen comes from it ---------- */
+let S={v:"home"},topic=get("topic")||"all",timer=0,draft="";
+const total=()=>(S.r||[]).reduce((a,x)=>a+x.p*10,0), num=n=>n.toLocaleString(L==="fr"?"fr-FR":"en-GB");
+function depth(m){const f=m/7000;$("world").style.transform=`translateY(${-f*600/7}%)`;$("gauge").firstElementChild.style.height=f*100+"%";$("gauge").lastElementChild.style.top=`calc(${f} * (100% - 34px))`}
+const play=(set,day)=>{S={v:"ask",set,day,i:0,r:[],t0:Date.now()+PRE*1000};draft="";render();$("a")?.focus()};
+const practice=()=>{let ids=Q.filter(q=>topic==="all"||q.topic===topic).map(q=>q.id);ids=shuffle(ids,Math.random);play(ids.slice(0,7),null)};
+function streak(){let n=0,d=dayNo();if(!hist[d])d--;while(hist[d]){n++;d--}return n}
+function settle(hit){ // hit = index in list, or -1
+ clearInterval(timer);const q=Q[S.set[S.i]];S.r.push({q:q.id,a:hit,p:hit<0?0:PTS[q.list[hit].tier]});S.v="show";draft="";render();
+ if(S.i===S.set.length-1&&S.day!=null){hist[S.day]=S.r;put("daily",hist)}}
+function submit(){if(S.v!=="ask"||Date.now()<S.t0)return;const x=$("a").value.trim();if(!x){$("msg").textContent=t.vague;return}
+ const h=match(Q[S.set[S.i]],x);if(h>=0)settle(h);else{$("msg").textContent=t.no(x);$("a").value=draft="";$("a").focus()}}
+function tick(){const now=Date.now(),left=(S.t0+SECS*1000-now)/1000,wait=now<S.t0;if(!$("sec"))return;
+ $("sec").textContent=wait?`${t.ready} ${Math.ceil((S.t0-now)/1000)}`:`${Math.max(0,Math.ceil(left))} ${t.s}`;$("fill").style.width=(wait?100:Math.max(0,left/SECS*100))+"%";$("send").disabled=wait;
+ if(left<=0){const x=$("a").value.trim();settle(x?match(Q[S.set[S.i]],x):-1)}}
+function next(){if(S.i<S.set.length-1){S.i++;S.v="ask";S.t0=Date.now()+PRE*1000;render();$("a").focus()}else{S.v="end";render()}}
+const shareText=()=>`Deep Cell ${S.day!=null?"#"+(S.day+1):"("+t.prac.toLowerCase()+")"}\n${num(total())} / ${num(S.set.length*1000)} µm\n${S.r.map(x=>x.a<0?"⚫":["🔴","🟡","⚪","🟠","🔵","🌟"][Q[x.q].list[x.a].tier]).join("")}`;
+const answers=(q,mine)=>`<div class="list" tabindex="0" role="region" aria-label="${esc(t.could)}">${[5,4,3,2,1,0].map(k=>`<div>${cell(k)}<b>${PTS[k]*10}</b><p>${q.list.map((a,i)=>a.tier!==k?"":i===mine?`<mark>${esc(a[L])}</mark>`:esc(a[L])).filter(Boolean).join(", ")}</p></div>`).join("")}</div>`;
+function render(){
+ clearInterval(timer);t=T[L];document.documentElement.lang=L;$("lang").textContent=L==="en"?"Français":"English";$("quit").textContent=t.quit;$("quit").hidden=S.v==="home"||S.v==="end";
+ const m=total();$("depth").textContent=S.v==="home"?"":num(m)+" µm";depth(m);const c=$("card");
+ if(S.v==="home"){const n=streak(),b=Object.values(hist).map(r=>r.reduce((a,x)=>a+x.p*10,0)),done=hist[dayNo()];
+  c.innerHTML=`<div class="hero"><div><h1>${t.h}</h1><p>${t.p}</p></div><div class="bob">${cell(5)}</div></div>
+  <div class="row"><button class="go" id="daily">${done?t.seen:t.daily}</button>${n>1?`<b>${t.streak(n)}</b>`:""}${b.length?`<span>${t.best}: ${num(Math.max(...b))} µm</span>`:""}</div>
+  <p style="margin-top:22px;font-weight:600">${t.pick}</p><div class="chips">${["all","cell","gene","meta","body","micro","life"].map(k=>`<button data-t="${k}" aria-pressed="${k===topic}">${t[k]}</button>`).join("")}<button class="go" id="prac">${t.prac}</button></div>
+  <div class="tiers">${PTS.map((p,i)=>`<div>${cell(i)}<b>${num(p*10)} µm</b><span>${t.tiers[i]}</span></div>`).join("")}</div><p class="fine">${t.fine}</p>`;
+  $("daily").onclick=()=>{const d=dayNo();if(hist[d]){S={v:"end",day:d,set:hist[d].map(x=>x.q),r:hist[d]};render()}else play(dailySet(d),d)};
+  $("prac").onclick=practice;c.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{topic=b.dataset.t;put("topic",topic);c.querySelectorAll("[data-t]").forEach(x=>x.setAttribute("aria-pressed",x===b))});return}
+ if(S.v==="ask"){const q=Q[S.set[S.i]];
+  c.innerHTML=`<div class="top"><span>${t.q} ${S.i+1} / ${S.set.length}, ${t[q.topic].toLowerCase()}</span><span id="sec" aria-live="off"></span></div><h2>${esc(q[L])}</h2><div class="bar"><i id="fill"></i></div>
+  <form id="f"><input id="a" aria-label="${t.ph}" placeholder="${t.ph}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><button class="go" id="send">${t.go}</button><button type="button" id="pass">${t.pass}</button></form><p id="msg" role="status"></p>`;
+  $("a").value=draft;$("a").oninput=e=>draft=e.target.value;$("f").onsubmit=e=>{e.preventDefault();submit()};$("pass").onclick=()=>settle(-1);tick();timer=setInterval(tick,100);return}
+ if(S.v==="show"){const q=Q[S.set[S.i]],r=S.r[S.i],a=q.list[r.a],last=S.i===S.set.length-1;
+  c.innerHTML=`<div class="got"><div class="bob">${cell(a?a.tier:-1)}</div><div>${a?`<h2>${esc(a[L])}</h2><p class="num">+${num(r.p*10)} µm</p><p>${a.tier===5?`<b>${t.one}</b> `:""}${t.tiers[a.tier]}</p>`:`<h2>${t.miss}</h2><p>${t.missp}</p>`}</div></div>
+  <div class="row"><button class="go" id="next">${last?t.end:t.next}</button></div><p class="note">${esc(L==="fr"?q.nf:q.ne)}</p><p style="margin-top:18px;font-weight:700">${t.could}</p>${answers(q,r.a)}`;
+  $("next").onclick=next;$("next").focus({preventScroll:true});return}
+ const w=m>=6300?6:m>=5400?5:m>=4400?4:m>=3300?3:m>=2200?2:m>=1000?1:0;
+ c.innerHTML=`<p style="font-weight:700">${S.day!=null?t.tdy+" #"+(S.day+1):t.prac}</p><p class="num big">${num(m)} µm</p><h2>${t.where[w]}</h2>
+ <div class="row"><button class="go" id="share">${t.share}</button><button id="again">${t.again}</button><button id="home">${t.home}</button></div><p id="msg" role="status"></p>
+ <ul class="res">${S.r.map(x=>{const q=Q[x.q],a=q.list[x.a];return `<li>${cell(a?a.tier:-1)}<span>${esc(a?a[L]:t.no2)}<small>${esc(q[L])}</small></span><b>${num(x.p*10)}</b></li>`}).join("")}</ul>${S.day!=null?`<p class="fine">${t.come}</p>`:""}`;
+ $("share").onclick=async()=>{try{await navigator.clipboard.writeText(shareText());$("share").textContent=t.copied}catch{$("msg").innerHTML=esc(t.nocopy)+`<pre style="user-select:all;white-space:pre-wrap;color:var(--ink)">${esc(shareText())}</pre>`}};
+ $("again").onclick=practice;$("home").onclick=()=>{S={v:"home"};render()};
+}
+$("lang").onclick=()=>{L=L==="en"?"fr":"en";put("lang",L);render();$("a")?.focus()};
+$("quit").onclick=()=>{S={v:"home"};draft="";render()};
+window.__test={Q,match,keys};
+const start=d=>{if(d&&d.S&&(!d.S.set||d.S.set.every(i=>Q[i]))){S=d.S;draft=d.draft||""}render()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,draft}));hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body></html>
